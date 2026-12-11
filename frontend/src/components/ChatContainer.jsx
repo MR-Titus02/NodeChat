@@ -442,15 +442,15 @@ function ChatContainer() {
       </div>
 
       {replyToMessage && (
-        <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-900/90 px-4 py-2.5">
-          <div className="min-w-0 border-l-2 border-cyan-400 pl-3 text-sm text-slate-300">
-            <span className="font-medium text-cyan-400 text-xs block">
+        <div className="flex items-center justify-between border-t border-rose-500/15 bg-[#180f24]/95 px-4 py-2.5">
+          <div className="min-w-0 border-l-2 border-rose-400 pl-3 text-sm text-rose-100">
+            <span className="font-medium text-rose-400 text-xs block">
               Replying to{" "}
               {replyToMessage.senderId === authUser._id
                 ? "yourself"
                 : selectedUser.fullName}
             </span>
-            <div className="truncate text-xs text-slate-400">
+            <div className="truncate text-xs text-rose-200/65">
               {replyToMessage.text || "📷 Image"}
             </div>
           </div>
@@ -459,7 +459,7 @@ function ChatContainer() {
             type="button"
             title="Cancel reply"
             onClick={clearReplyToMessage}
-            className="ml-3 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors flex-shrink-0"
+            className="ml-3 p-1.5 rounded-lg text-rose-300/70 hover:text-white hover:bg-rose-500/20 transition-colors flex-shrink-0"
           >
             <XIcon className="w-4 h-4" />
           </button>

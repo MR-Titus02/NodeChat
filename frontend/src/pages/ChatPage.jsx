@@ -12,11 +12,11 @@ function ChatPage() {
   const { activeTab, selectedUser } = useChatStore();
 
   return (
-    <div className="relative w-full h-[100dvh] max-w-6xl mx-auto px-2 sm:px-4 md:px-6 py-2 sm:py-4">
-      <BorderAnimationContainer className="flex h-full gap-0 md:gap-3 shadow-2xl shadow-black/40">
+    <div className="relative z-10 w-full h-[100dvh] max-w-6xl mx-auto p-0 md:px-6 md:py-4">
+      <BorderAnimationContainer className="flex h-full gap-0 md:gap-3 shadow-2xl shadow-rose-950/40">
         {/* ---------- Sidebar ---------- */}
         <div
-          className={`bg-slate-900/75 backdrop-blur-md border border-slate-800/80 w-full md:w-80 lg:w-88 flex flex-col h-full rounded-2xl overflow-hidden
+          className={`bg-[#140d1e]/85 backdrop-blur-md md:border md:border-rose-500/15 w-full md:w-80 lg:w-88 flex flex-col h-full rounded-none md:rounded-2xl overflow-hidden
             ${selectedUser ? "hidden md:flex" : "flex"}`}
         >
           <ProfileHeader />
@@ -33,9 +33,9 @@ function ChatPage() {
               fixed inset-0 z-50
               md:static md:flex-1
               flex flex-col
-              bg-slate-950/95 md:bg-slate-900/65
+              bg-[#0b0711] md:bg-[#120b1c]/80
               md:backdrop-blur-md
-              md:border md:border-slate-800/80
+              md:border md:border-rose-500/15
               md:rounded-2xl
               overflow-hidden
             "
@@ -43,7 +43,7 @@ function ChatPage() {
             <ChatContainer key={selectedUser._id} />
           </div>
         ) : (
-          <div className="hidden md:flex flex-1 bg-slate-900/65 backdrop-blur-md border border-slate-800/80 rounded-2xl overflow-hidden">
+          <div className="hidden md:flex flex-1 bg-[#120b1c]/80 backdrop-blur-md border border-rose-500/15 rounded-2xl overflow-hidden">
             <NoConversationPlaceholder />
           </div>
         )}
