@@ -3,6 +3,7 @@ import User from "../models/User.js";
 import cloudinary from "../lib/cloudinary.js";
 import { getReceiverSocketId, io } from "../lib/socket.js";
 import { sendTelegramMessage } from "../lib/telegram.js";
+import { encryptText, decryptText, decryptMessage } from "../lib/encryption.js";
 
 export const getAllContacts = async (req, res) => {
   try {
@@ -30,7 +31,7 @@ export const getMessagesByUserId = async (req, res) => {
       ],
     });
 
-    res.status(200).json({ messages });
+    res.status(200).json({ messages: messages.map(decryptMessage) });
   } catch (error) {
     console.log("Error in getMessagesByUserId:", error);
     res.status(500).json({ message: "Server error", error: error.message });
@@ -71,12 +72,12 @@ export const sendMessage = async (req, res) => {
     const newMessage = new Message({
       senderId,
       receiverId,
-      text,
+      text: text ? encryptText(text) : text,
       image: imageUrl,
       replyTo: replyTo
         ? {
             messageId: replyTo.messageId,
-            text: replyTo.text,
+            text: replyTo.text ? encryptText(replyTo.text) : replyTo.text,
             senderId: replyTo.senderId,
           }
         : null,
@@ -84,10 +85,7 @@ export const sendMessage = async (req, res) => {
 
     await newMessage.save();
 
-    const savedMessage = {
-      ...newMessage.toObject(),
-      replyTo: newMessage.replyTo || null,
-    };
+    const savedMessage = decryptMessage(newMessage);
 
     const receiverSocketId = getReceiverSocketId(receiverId.toString());
 
@@ -156,7 +154,7 @@ export const getChatPartners = async (req, res) => {
         ...partner.toObject(),
         lastMessage: lastMessage
           ? {
-              text: lastMessage.text,
+              text: lastMessage.text ? decryptText(lastMessage.text) : lastMessage.text,
               image: lastMessage.image || null,
               createdAt: lastMessage.createdAt,
             }
@@ -204,7 +202,7 @@ export const getMessagesByUserIdPaginated = async (req, res) => {
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit);
 
-    const messagesReversed = messages.reverse();
+    const messagesReversed = messages.reverse().map(decryptMessage);
     const oldestMessage = messagesReversed[0] ?? null;
 
     res.status(200).json({

@@ -15,7 +15,7 @@ const messageSchema = new mongoose.Schema(
     text: {
       type: String,
       trim: true,
-      maxlength: 2000,
+      maxlength: 4000,
     },
     image: {
       type: String,
@@ -28,7 +28,7 @@ const messageSchema = new mongoose.Schema(
       text: {
         type: String,
         trim: true,
-        maxlength: 2000,
+        maxlength: 4000,
       },
       senderId: {
         type: mongoose.Schema.Types.ObjectId,
