@@ -4,7 +4,9 @@ import { getReceiverSocketId, io } from "../lib/socket.js";
 import { encryptText, decryptMessage } from "../lib/encryption.js";
 import {
   getSenderIdForTelegramReply,
+  setActiveReplyTarget,
   sendTelegramReplyNotice,
+  answerTelegramCallback,
 } from "../lib/telegram.js";
 
 export const handleTelegramWebhook = async (req, res) => {
@@ -18,36 +20,105 @@ export const handleTelegramWebhook = async (req, res) => {
       }
     }
 
+    const allowedChatId = process.env.TELEGRAM_CHAT_ID;
+    const adminUserId = process.env.ADMIN_USER_ID;
+
+    // 1. Handle inline button clicks ("💬 Reply to <Name>" or /chats picker)
+    const callbackQuery = req.body?.callback_query;
+    if (callbackQuery) {
+      const chatId = callbackQuery.message?.chat?.id;
+      if (!allowedChatId || String(chatId) !== String(allowedChatId)) {
+        return res.sendStatus(200);
+      }
+
+      const data = callbackQuery.data || "";
+      if (data.startsWith("select_user:")) {
+        const targetUserId = data.replace("select_user:", "");
+        const targetUser = await User.findById(targetUserId).select("fullName");
+        if (targetUser) {
+          setActiveReplyTarget(targetUserId);
+          await answerTelegramCallback(
+            callbackQuery.id,
+            `Now replying to ${targetUser.fullName}`
+          );
+          await sendTelegramReplyNotice(
+            `🎯 Active chat switched to: ${targetUser.fullName}\nSend your message now.`
+          );
+        } else {
+          await answerTelegramCallback(callbackQuery.id, "User not found");
+        }
+      }
+      return res.sendStatus(200);
+    }
+
     const msg = req.body?.message;
     if (!msg) return res.sendStatus(200);
 
     // Only allow replies from the configured owner chat
-    const allowedChatId = process.env.TELEGRAM_CHAT_ID;
     if (!allowedChatId || String(msg.chat?.id) !== String(allowedChatId)) {
       return res.sendStatus(200);
     }
 
     const text = msg.text?.trim();
-    if (!text) {
-      return res.sendStatus(200);
-    }
+    if (!text) return res.sendStatus(200);
 
-    // Ignore bot commands like /start
-    if (text.startsWith("/")) {
-      return res.sendStatus(200);
-    }
-
-    const adminUserId = process.env.ADMIN_USER_ID;
     if (!adminUserId) {
       console.error("Telegram webhook: ADMIN_USER_ID is not set");
       return res.sendStatus(200);
     }
 
-    // 1. Try resolving receiver from replied Telegram message or last notification
+    // 2. Handle /chats command to pick who to reply to
+    if (text === "/chats" || text === "/start") {
+      const recentMessages = await Message.find({
+        $or: [{ senderId: adminUserId }, { receiverId: adminUserId }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .select("senderId receiverId");
+
+      const partnerIds = [
+        ...new Set(
+          recentMessages.map((m) =>
+            m.senderId.toString() === String(adminUserId)
+              ? m.receiverId.toString()
+              : m.senderId.toString()
+          )
+        ),
+      ].slice(0, 8);
+
+      const partners = await User.find({ _id: { $in: partnerIds } }).select(
+        "fullName"
+      );
+
+      if (partners.length === 0) {
+        await sendTelegramReplyNotice("No recent conversations found.", msg.message_id);
+        return res.sendStatus(200);
+      }
+
+      const inline_keyboard = partners.map((p) => [
+        {
+          text: `💬 ${p.fullName}`,
+          callback_data: `select_user:${p._id}`,
+        },
+      ]);
+
+      await sendTelegramReplyNotice(
+        "Choose who you want to reply to:",
+        msg.message_id,
+        { inline_keyboard }
+      );
+      return res.sendStatus(200);
+    }
+
+    // Ignore other slash commands
+    if (text.startsWith("/")) {
+      return res.sendStatus(200);
+    }
+
+    // 3. Resolve receiver: swipe-reply -> active selected user -> DB fallback
     const replyToMsgId = msg.reply_to_message?.message_id;
     let receiverId = getSenderIdForTelegramReply(replyToMsgId);
 
-    // 2. Fallback to most recent user who messaged ADMIN_USER_ID (survives server restarts)
     if (!receiverId) {
       const latestIncoming = await Message.findOne({ receiverId: adminUserId })
         .sort({ createdAt: -1 })
@@ -59,7 +130,7 @@ export const handleTelegramWebhook = async (req, res) => {
 
     if (!receiverId) {
       await sendTelegramReplyNotice(
-        "⚠️ Couldn't find a recent conversation to reply to.",
+        "⚠️ No active chat selected. Send /chats to pick someone.",
         msg.message_id
       );
       return res.sendStatus(200);
@@ -67,18 +138,19 @@ export const handleTelegramWebhook = async (req, res) => {
 
     const receiver = await User.findById(receiverId).select("fullName");
     if (!receiver) {
-      await sendTelegramReplyNotice(
-        "⚠️ Recipient user not found.",
-        msg.message_id
-      );
+      await sendTelegramReplyNotice("⚠️ Recipient user not found.", msg.message_id);
       return res.sendStatus(200);
     }
 
-    // Save encrypted message in MongoDB
+    // Keep active target synced if they swipe-replied
+    setActiveReplyTarget(receiverId);
+
+    // Save encrypted message with replyTo explicitly null
     const newMessage = new Message({
       senderId: adminUserId,
       receiverId,
       text: encryptText(text),
+      replyTo: null,
     });
 
     await newMessage.save();
@@ -91,7 +163,7 @@ export const handleTelegramWebhook = async (req, res) => {
       io.to(receiverSocketId).emit("newMessage", savedMessage);
     }
 
-    // Also sync to admin's own socket if they happen to have the web app open
+    // Sync to admin's own socket if web app is open
     const adminSocketId = getReceiverSocketId(String(adminUserId));
     if (adminSocketId) {
       io.to(adminSocketId).emit("newMessage", savedMessage);
@@ -105,7 +177,6 @@ export const handleTelegramWebhook = async (req, res) => {
     return res.sendStatus(200);
   } catch (error) {
     console.error("Error in handleTelegramWebhook:", error);
-    // Always return 200 to Telegram to avoid infinite webhook retries
     return res.sendStatus(200);
   }
 };
