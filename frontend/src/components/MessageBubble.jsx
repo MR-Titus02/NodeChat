@@ -54,15 +54,15 @@ function MessageBubble({ msg }) {
             shadow-sm
             ${
               isMine
-                ? "bg-gradient-to-br from-cyan-500 to-cyan-600 text-white shadow-cyan-950/40"
-                : "bg-slate-800/90 border border-slate-700/60 text-slate-100"
+                ? "bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600 text-white shadow-rose-950/40"
+                : "bg-[#1c1329]/95 border border-rose-500/20 text-rose-50"
             }
           `}
         >
           {/* REPLY PREVIEW */}
           {msg.replyTo && (
-            <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-black/25 border-l-2 border-cyan-300 text-xs text-slate-200/90">
-              <span className="block font-semibold text-cyan-200 text-[11px]">
+            <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-black/25 border-l-2 border-rose-300 text-xs text-rose-100/90">
+              <span className="block font-semibold text-rose-200 text-[11px]">
                 Replying to
               </span>
               <span className="truncate block opacity-85">

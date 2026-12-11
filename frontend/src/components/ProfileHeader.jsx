@@ -35,14 +35,14 @@ function ProfileHeader() {
     selectedImg ?? (authUser?.profilePic?.trim() !== "" ? authUser.profilePic : "/avatar.png");
 
   return (
-    <div className="p-4 border-b border-slate-800/80 bg-slate-900/40">
+    <div className="p-4 border-b border-rose-500/15 bg-[#180f24]/60">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="avatar online">
             <button
               type="button"
               title="Change profile photo"
-              className="w-12 h-12 rounded-full overflow-hidden relative group ring-2 ring-cyan-500/30 hover:ring-cyan-400/70 transition-all"
+              className="w-12 h-12 rounded-full overflow-hidden relative group ring-2 ring-rose-500/40 hover:ring-rose-400/80 transition-all"
               onClick={() => fileInputRef.current.click()}
             >
               <img

@@ -25,8 +25,8 @@ function ContactList() {
             key={contact._id}
             className={`w-full text-left p-3 rounded-xl cursor-pointer transition-all duration-150 flex items-center gap-3 border ${
               isSelected
-                ? "bg-cyan-500/20 border-cyan-500/40 shadow-sm shadow-cyan-500/10"
-                : "bg-slate-800/40 border-transparent hover:bg-slate-800/80 hover:border-slate-700/60"
+                ? "bg-rose-500/20 border-rose-500/40 shadow-sm shadow-rose-500/15"
+                : "bg-[#1b1228]/50 border-transparent hover:bg-[#231733]/80 hover:border-rose-500/20"
             }`}
             onClick={() => setSelectedUser(contact)}
           >

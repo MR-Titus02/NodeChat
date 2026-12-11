@@ -22,11 +22,12 @@ function App() {
     console.log( authUser )
   
   return (
-    <div className="min-h-[100dvh] bg-slate-950 relative flex items-center justify-center overflow-hidden">
-      {/* DECORATORS - GRID BG & GLOW SHAPES */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f22_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f22_1px,transparent_1px)] bg-[size:16px_24px]" />
-      <div className="pointer-events-none absolute top-0 -left-4 size-96 bg-pink-500 opacity-15 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 -right-4 size-96 bg-cyan-500 opacity-15 blur-[120px]" />
+    <div className="min-h-[100dvh] bg-[#0b0711] relative flex items-center justify-center overflow-x-hidden">
+      {/* ROMANTIC MIDNIGHT ROSE AMBIENT BACKGROUND */}
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(244,63,94,0.22),transparent),radial-gradient(ellipse_60%_50%_at_100%_100%,rgba(192,38,211,0.16),transparent),radial-gradient(ellipse_50%_50%_at_0%_100%,rgba(251,113,133,0.14),transparent)]" />
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(rgba(253,164,175,0.14)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,#000_55%,transparent_100%)]" />
+      <div className="pointer-events-none fixed -top-24 -left-24 size-[28rem] rounded-full bg-rose-500/20 blur-[140px]" />
+      <div className="pointer-events-none fixed -bottom-24 -right-24 size-[28rem] rounded-full bg-fuchsia-600/15 blur-[140px]" />
 
 
       <Routes>
