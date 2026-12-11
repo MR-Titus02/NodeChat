@@ -100,6 +100,7 @@ export const sendMessage = async (req, res) => {
 
         await sendTelegramMessage({
           from: senderName,
+          fromUserId: senderId.toString(),
           text,
           image: imageUrl,
         });

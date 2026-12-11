@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import authRoutes from './routes/auth.route.js';
 import messageRoutes from './routes/message.route.js';
+import telegramRoutes from './routes/telegram.route.js';
 import { connectDB } from './lib/db.js';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -37,6 +38,7 @@ app.get('/status', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/telegram', telegramRoutes);
 
 // Serve frontend in production
 if (process.env.NODE_ENV === 'production') {
