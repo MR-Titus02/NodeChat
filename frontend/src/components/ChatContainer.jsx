@@ -13,6 +13,7 @@ import NoChatHistoryPlaceholder from "./NoChatHistoryPlaceholder";
 import MessageInput from "./MessageInput";
 import MessagesLoadingSkeleton from "./MessagesLoadingSkeleton";
 import MessageBubble from "./MessageBubble";
+import { XIcon } from "lucide-react";
 
 const BOTTOM_THRESHOLD = 24;
 const TOP_LOAD_THRESHOLD = 40;
@@ -441,24 +442,26 @@ function ChatContainer() {
       </div>
 
       {replyToMessage && (
-        <div className="flex items-center justify-between border-t border-slate-700 bg-slate-800 px-4 py-2">
-          <div className="truncate text-sm text-slate-300">
-            <span className="font-medium text-cyan-400">
+        <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-900/90 px-4 py-2.5">
+          <div className="min-w-0 border-l-2 border-cyan-400 pl-3 text-sm text-slate-300">
+            <span className="font-medium text-cyan-400 text-xs block">
               Replying to{" "}
               {replyToMessage.senderId === authUser._id
                 ? "yourself"
                 : selectedUser.fullName}
             </span>
-            <div className="truncate text-slate-400">
-              {replyToMessage.text || "Image"}
+            <div className="truncate text-xs text-slate-400">
+              {replyToMessage.text || "📷 Image"}
             </div>
           </div>
 
           <button
+            type="button"
+            title="Cancel reply"
             onClick={clearReplyToMessage}
-            className="ml-3 text-slate-400 hover:text-white"
+            className="ml-3 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors flex-shrink-0"
           >
-            x
+            <XIcon className="w-4 h-4" />
           </button>
         </div>
       )}

@@ -118,7 +118,7 @@ function MessageInput() {
   };
 
   return (
-    <div className="relative border-t border-slate-700/50 bg-slate-900/95 px-2 py-2 flex-shrink-0">
+    <div className="relative border-t border-slate-800/80 bg-slate-900/90 backdrop-blur-md px-3 py-2.5 flex-shrink-0">
       {/* EMOJI PICKER */}
       {showEmojiPicker && (
         <div className="absolute bottom-full left-0 right-0 mb-2 flex justify-center z-50">
@@ -131,19 +131,20 @@ function MessageInput() {
 
       {/* IMAGE PREVIEW */}
       {imagePreview && (
-        <div className="max-w-3xl mx-auto mb-2">
+        <div className="max-w-3xl mx-auto mb-2.5">
           <div className="relative w-fit">
             <img
               src={imagePreview}
               alt="Preview"
-              className="w-20 h-20 object-cover rounded-lg border border-slate-700"
+              className="w-20 h-20 object-cover rounded-xl border border-slate-700 shadow-md"
             />
             <button
               type="button"
+              title="Remove image"
               onClick={removeImage}
-              className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center"
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-800 hover:bg-rose-500 border border-slate-700 flex items-center justify-center transition-colors"
             >
-              <XIcon className="w-4 h-4 text-white" />
+              <XIcon className="w-3.5 h-3.5 text-white" />
             </button>
           </div>
         </div>
@@ -163,16 +164,21 @@ function MessageInput() {
             if (isSoundEnabled) playRandomKeyStrokeSound();
           }}
           placeholder="Type your message..."
-          className="flex-1 bg-slate-800/60 border border-slate-700/50 rounded-lg px-3 py-2 text-[16px] text-white focus:outline-none"
+          className="flex-1 bg-slate-800/70 border border-slate-700/60 focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-4 py-2.5 text-[15px] text-white placeholder-slate-400 focus:outline-none transition-all"
         />
 
         {/* EMOJI BUTTON */}
         <button
           type="button"
+          title="Emoji"
           onClick={() => setShowEmojiPicker((v) => !v)}
-          className="hidden md:flex flex-shrink-0 rounded-lg p-2 bg-slate-800/60 hover:bg-slate-700"
+          className={`hidden md:flex flex-shrink-0 rounded-xl p-2.5 transition-colors ${
+            showEmojiPicker
+              ? "bg-cyan-500/20 text-cyan-300"
+              : "bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 hover:text-white"
+          }`}
         >
-          <SmileIcon className="w-5 h-5 text-slate-300" />
+          <SmileIcon className="w-5 h-5" />
         </button>
 
         {/* IMAGE PICKER */}
@@ -185,17 +191,19 @@ function MessageInput() {
         />
         <button
           type="button"
+          title="Attach image"
           onClick={() => fileInputRef.current?.click()}
-          className="flex-shrink-0 rounded-lg p-2 bg-slate-800/60 hover:bg-slate-700"
+          className="flex-shrink-0 rounded-xl p-2.5 bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 hover:text-white transition-colors"
         >
-          <ImageIcon className="w-5 h-5 text-slate-300" />
+          <ImageIcon className="w-5 h-5" />
         </button>
 
         {/* SEND BUTTON */}
         <button
           type="submit"
+          title="Send message"
           disabled={!text.trim() && !imagePreview}
-          className="flex-shrink-0 rounded-lg bg-gradient-to-r from-cyan-500 to-cyan-600 px-4 py-2 text-white disabled:opacity-50"
+          className="flex-shrink-0 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 active:scale-95 px-4 py-2.5 text-white shadow-sm shadow-cyan-500/25 disabled:opacity-40 disabled:active:scale-100 transition-all"
         >
           <SendIcon className="w-5 h-5" />
         </button>

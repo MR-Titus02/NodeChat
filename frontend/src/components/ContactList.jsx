@@ -4,7 +4,7 @@ import { useAuthStore } from "../store/useAuthStore";
 import UsersLoadingSkeleton from "./UsersLoadingSkeleton";
 
 function ContactList() {
-  const { getAllContacts, allContacts, setSelectedUser, isUsersLoading } = useChatStore();
+  const { getAllContacts, allContacts, setSelectedUser, selectedUser, isUsersLoading } = useChatStore();
   const { onlineUsers } = useAuthStore();
 
   useEffect(() => {
@@ -14,19 +14,24 @@ function ContactList() {
   if (isUsersLoading) return <UsersLoadingSkeleton />;
 
   return (
-    <div className="overflow-y-auto max-h-[calc(100vh-160px)] space-y-2 p-2 md:p-4">
+    <div className="space-y-1.5">
       {allContacts.map((contact) => {
-        // Ensure IDs are strings for proper comparison
         const isOnline = onlineUsers.map(String).includes(String(contact._id));
+        const isSelected = String(selectedUser?._id) === String(contact._id);
 
         return (
-          <div
+          <button
+            type="button"
             key={contact._id}
-            className="bg-cyan-500/10 p-3 md:p-4 rounded-lg cursor-pointer hover:bg-cyan-500/20 transition-colors flex items-center gap-3"
+            className={`w-full text-left p-3 rounded-xl cursor-pointer transition-all duration-150 flex items-center gap-3 border ${
+              isSelected
+                ? "bg-cyan-500/20 border-cyan-500/40 shadow-sm shadow-cyan-500/10"
+                : "bg-slate-800/40 border-transparent hover:bg-slate-800/80 hover:border-slate-700/60"
+            }`}
             onClick={() => setSelectedUser(contact)}
           >
             <div className={`avatar ${isOnline ? "online" : "offline"}`}>
-              <div className="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden">
+              <div className="w-11 h-11 rounded-full overflow-hidden ring-1 ring-slate-700/70">
                 <img
                   src={contact.profilePic?.trim() !== "" ? contact.profilePic : "/avatar.png"}
                   alt={contact.fullName}
@@ -35,11 +40,14 @@ function ContactList() {
               </div>
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="text-slate-200 font-medium text-sm md:text-base truncate">
+              <h4 className={`font-medium text-sm truncate ${isSelected ? "text-white" : "text-slate-200"}`}>
                 {contact.fullName}
               </h4>
+              <p className={`text-xs ${isOnline ? "text-emerald-400" : "text-slate-500"}`}>
+                {isOnline ? "Online" : "Offline"}
+              </p>
             </div>
-          </div>
+          </button>
         );
       })}
     </div>

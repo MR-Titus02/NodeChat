@@ -35,12 +35,14 @@ function ProfileHeader() {
     selectedImg ?? (authUser?.profilePic?.trim() !== "" ? authUser.profilePic : "/avatar.png");
 
   return (
-    <div className="p-4 md:p-6 border-b border-slate-700/50">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+    <div className="p-4 border-b border-slate-800/80 bg-slate-900/40">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="avatar online">
             <button
-              className="w-14 h-14 rounded-full overflow-hidden relative group"
+              type="button"
+              title="Change profile photo"
+              className="w-12 h-12 rounded-full overflow-hidden relative group ring-2 ring-cyan-500/30 hover:ring-cyan-400/70 transition-all"
               onClick={() => fileInputRef.current.click()}
             >
               <img
@@ -48,8 +50,8 @@ function ProfileHeader() {
                 alt="User image"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                <span className="text-white text-xs">Change</span>
+              <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <span className="text-white text-[11px] font-medium">Edit</span>
               </div>
             </button>
             <input
@@ -60,23 +62,19 @@ function ProfileHeader() {
               className="hidden"
             />
           </div>
-          <div className="overflow-hidden">
-            <h3 className="text-slate-200 font-medium text-sm md:text-base truncate max-w-[120px] md:max-w-[180px]">
+          <div className="overflow-hidden min-w-0">
+            <h3 className="text-slate-100 font-semibold text-sm md:text-base truncate max-w-[140px] md:max-w-[165px]">
               {authUser?.fullName}
             </h3>
-            <p className="text-slate-400 text-xs">Online</p>
+            <p className="text-emerald-400 text-xs font-medium">Online</p>
           </div>
         </div>
 
-        <div className="flex gap-2 md:gap-4 items-center">
+        <div className="flex gap-1.5 items-center flex-shrink-0">
           <button
-            className="text-slate-400 hover:text-slate-200 transition-colors"
-            onClick={logout}
-          >
-            <LogOutIcon className="w-5 h-5 md:w-6 md:h-6" />
-          </button>
-          <button
-            className="text-slate-400 hover:text-slate-200 transition-colors"
+            type="button"
+            title={isSoundEnabled ? "Mute sounds" : "Enable sounds"}
+            className="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-slate-800/80 transition-all"
             onClick={() => {
               mouseClickSound.currentTime = 0;
               mouseClickSound.play().catch(() => {});
@@ -84,10 +82,18 @@ function ProfileHeader() {
             }}
           >
             {isSoundEnabled ? (
-              <Volume2Icon className="w-5 h-5 md:w-6 md:h-6" />
+              <Volume2Icon className="w-5 h-5" />
             ) : (
-              <VolumeOffIcon className="w-5 h-5 md:w-6 md:h-6" />
+              <VolumeOffIcon className="w-5 h-5" />
             )}
+          </button>
+          <button
+            type="button"
+            title="Log out"
+            className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+            onClick={logout}
+          >
+            <LogOutIcon className="w-5 h-5" />
           </button>
         </div>
       </div>
