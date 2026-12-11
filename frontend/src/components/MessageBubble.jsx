@@ -37,7 +37,11 @@ function MessageBubble({ msg }) {
 
   return (
     <div className={`chat group ${isMine ? "chat-end" : "chat-start"}`}>
-      <div className={`flex items-center gap-1.5 max-w-[85%] sm:max-w-[72%] ${isMine ? "flex-row-reverse" : "flex-row"}`}>
+      <div
+        className={`col-span-2 flex items-center gap-1.5 w-full ${
+          isMine ? "justify-end flex-row-reverse" : "justify-start flex-row"
+        }`}
+      >
         <Motion.div
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
@@ -49,6 +53,7 @@ function MessageBubble({ msg }) {
           }}
           className={`
             chat-bubble
+            w-fit max-w-[85%] sm:max-w-[72%]
             px-3.5 py-2
             flex flex-col
             shadow-sm
