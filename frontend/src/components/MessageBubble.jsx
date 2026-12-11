@@ -38,8 +38,8 @@ function MessageBubble({ msg }) {
   return (
     <div className={`chat group ${isMine ? "chat-end" : "chat-start"}`}>
       <div
-        className={`col-span-2 flex items-center gap-1.5 w-full ${
-          isMine ? "justify-end flex-row-reverse" : "justify-start flex-row"
+        className={`col-span-2 flex items-center gap-1.5 w-full justify-start ${
+          isMine ? "flex-row-reverse" : "flex-row"
         }`}
       >
         <Motion.div
