@@ -100,6 +100,15 @@ export const sendMessage = async (req, res) => {
         const senderName =
           req.user?.fullName || req.user?.username || "Unknown";
 
+        console.log("[TG-DEBUG] sendMessage ->", {
+          senderId: senderId?.toString(),
+          receiverId: receiverId?.toString(),
+          senderName,
+          userKeys: req.user ? Object.keys(req.user.toObject ? req.user.toObject() : req.user) : null,
+          text,
+          hasImage: Boolean(imageUrl),
+        });
+
         await sendTelegramMessage({
           from: senderName,
           text,
