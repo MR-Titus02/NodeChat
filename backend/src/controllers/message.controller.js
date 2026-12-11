@@ -100,13 +100,11 @@ export const sendMessage = async (req, res) => {
         const senderName =
           req.user?.fullName || req.user?.username || "Unknown";
 
-        const telegramText = `
-New Message
-From: ${senderName}
-${text || "Image"}
-        `.trim();
-
-        await sendTelegramMessage(telegramText);
+        await sendTelegramMessage({
+          from: senderName,
+          text,
+          image: imageUrl,
+        });
       }
     }
 
