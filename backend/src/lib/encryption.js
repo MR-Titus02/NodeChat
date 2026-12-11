@@ -61,10 +61,12 @@ export function decryptMessage(msgDoc) {
   if (!msgDoc) return msgDoc;
   const obj = typeof msgDoc.toObject === "function" ? msgDoc.toObject() : { ...msgDoc };
 
+  const hasReply = Boolean(obj.replyTo && (obj.replyTo.messageId || obj.replyTo.text));
+
   return {
     ...obj,
     text: obj.text ? decryptText(obj.text) : obj.text,
-    replyTo: obj.replyTo
+    replyTo: hasReply
       ? {
           ...obj.replyTo,
           text: obj.replyTo.text ? decryptText(obj.replyTo.text) : obj.replyTo.text,
