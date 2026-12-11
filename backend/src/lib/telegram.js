@@ -1,10 +1,21 @@
 import axios from "axios";
 
-export const sendTelegramMessage = async ({ from, text, image }) => {
+// In-memory tracking for fast reply routing (with DB fallback in webhook controller)
+const telegramMsgToSenderId = new Map();
+let lastNotifiedSenderId = null;
+
+export function getSenderIdForTelegramReply(replyToMessageId) {
+  if (replyToMessageId && telegramMsgToSenderId.has(replyToMessageId)) {
+    return telegramMsgToSenderId.get(replyToMessageId);
+  }
+  return lastNotifiedSenderId;
+}
+
+export const sendTelegramMessage = async ({ from, fromUserId, text, image }) => {
   const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
   const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
-  if (!BOT_TOKEN || !CHAT_ID) return;
+  if (!BOT_TOKEN || !CHAT_ID) return null;
 
   const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 
@@ -16,13 +27,47 @@ export const sendTelegramMessage = async ({ from, text, image }) => {
   else if (image && text) message += "\n\n📷 Image attached";
 
   try {
-    await axios.post(`${TELEGRAM_API}/sendMessage`, {
+    const res = await axios.post(`${TELEGRAM_API}/sendMessage`, {
       chat_id: CHAT_ID,
       text: message,
       parse_mode: "Markdown",
       disable_web_page_preview: true,
     });
+
+    const sentMsgId = res.data?.result?.message_id;
+    if (fromUserId) {
+      lastNotifiedSenderId = String(fromUserId);
+      if (sentMsgId) {
+        telegramMsgToSenderId.set(sentMsgId, String(fromUserId));
+        // Keep map bounded to last 200 notifications
+        if (telegramMsgToSenderId.size > 200) {
+          const oldestKey = telegramMsgToSenderId.keys().next().value;
+          telegramMsgToSenderId.delete(oldestKey);
+        }
+      }
+    }
+
+    return sentMsgId || null;
   } catch (err) {
     console.error("Telegram send failed:", err.response?.data || err.message);
+    return null;
+  }
+};
+
+export const sendTelegramReplyNotice = async (text, replyToMessageId) => {
+  const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+  const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+  if (!BOT_TOKEN || !CHAT_ID) return;
+
+  const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
+  try {
+    await axios.post(`${TELEGRAM_API}/sendMessage`, {
+      chat_id: CHAT_ID,
+      text,
+      reply_to_message_id: replyToMessageId,
+      disable_notification: true,
+    });
+  } catch (err) {
+    console.error("Telegram notice failed:", err.response?.data || err.message);
   }
 };
