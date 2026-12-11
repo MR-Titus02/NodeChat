@@ -55,3 +55,22 @@
 .auth-link {
   @apply text-sm text-slate-400 hover:text-rose-300 transition-colors;
 }
+
+/* Midnight Rose Emoji Picker Theme */
+.midnight-rose-emoji .EmojiPickerReact {
+  --epr-bg-color: #160e22;
+  --epr-category-label-bg-color: rgba(22, 14, 34, 0.94);
+  --epr-picker-border-color: transparent;
+  --epr-text-color: #ffe4e6;
+  --epr-search-input-bg-color: #211530;
+  --epr-search-input-bg-color-active: #2a1a3d;
+  --epr-search-input-text-color: #fff1f2;
+  --epr-search-input-placeholder-color: rgba(254, 205, 211, 0.45);
+  --epr-search-border-color: rgba(244, 63, 94, 0.25);
+  --epr-search-border-color-active: rgba(244, 63, 94, 0.65);
+  --epr-hover-bg-color: rgba(244, 63, 94, 0.22);
+  --epr-focus-bg-color: rgba(244, 63, 94, 0.28);
+  --epr-highlight-color: #f43f5e;
+  --epr-category-icon-active-color: #fb7185;
+  --epr-horizontal-padding: 12px;
+}

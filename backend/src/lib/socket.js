@@ -54,6 +54,20 @@ io.on("connection", (socket) => {
     }
   });
 
+  // --- Romantic Love Express effect ---
+  socket.on("sendLoveEffect", ({ toUserId, effectId, message }) => {
+    const receiverSocketId = getReceiverSocketId(String(toUserId));
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("loveEffect", {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        fromUserId: userId,
+        fromName: userName,
+        effectId,
+        message,
+      });
+    }
+  });
+
   // --- Handle disconnect ---
   socket.on("disconnect", async () => {
     console.log("A user disconnected:", userName);

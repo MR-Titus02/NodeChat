@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import PageLoader from './components/PageLoader.jsx'
 import { Toaster } from 'react-hot-toast'
 import ImageViewer from "./components/ImageViewer";
+import LoveEffectOverlay from "./components/LoveEffectOverlay";
 
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
       <Toaster />
 
       <ImageViewer />
+      <LoveEffectOverlay />
     </div>
   )
 } 

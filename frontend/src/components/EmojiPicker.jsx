@@ -15,11 +15,18 @@ export default function EmojiPickerPopover({ onSelect, onClose }) {
   }, [onClose]);
 
   return (
-    <div ref={pickerRef} className="absolute bottom-full mb-2 right-0 z-50">
+    <div
+      ref={pickerRef}
+      className="midnight-rose-emoji absolute bottom-full mb-2 right-0 z-50 rounded-2xl overflow-hidden shadow-2xl shadow-rose-950/60 border border-rose-500/25"
+    >
       <Picker
         onEmojiClick={(emojiData) => onSelect(emojiData.emoji)}
-        disableAutoFocus={true}
-        native
+        theme="dark"
+        autoFocusSearch={false}
+        skinTonesDisabled
+        searchPlaceHolder="Search emoji..."
+        height={380}
+        width={320}
       />
     </div>
   );

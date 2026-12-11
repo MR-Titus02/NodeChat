@@ -17,6 +17,7 @@ export const useAuthStore = create((set, get) => ({
   onlineUsers: [],
   lastSeenMap: {},       // { userId: lastSeen }
   typingUsers: {},       // { userId: boolean }
+  activeLoveEffect: null,
 
   checkAuth: async () => {
     try {
@@ -148,11 +149,17 @@ export const useAuthStore = create((set, get) => ({
 
     // --- TYPING INDICATOR ---
     newSocket.off("typing");
-newSocket.on("typing", ({ fromUserId, isTyping }) => {
-    set((state) => ({
-      typingUsers: { ...state.typingUsers, [String(fromUserId)]: isTyping },
-    }));
-});
+    newSocket.on("typing", ({ fromUserId, isTyping }) => {
+      set((state) => ({
+        typingUsers: { ...state.typingUsers, [String(fromUserId)]: isTyping },
+      }));
+    });
+
+    // --- ROMANTIC LOVE EFFECT ---
+    newSocket.off("loveEffect");
+    newSocket.on("loveEffect", (payload) => {
+      set({ activeLoveEffect: payload });
+    });
   },
 
   // Emit typing status
@@ -161,6 +168,15 @@ newSocket.on("typing", ({ fromUserId, isTyping }) => {
     if (!socket || !authUser) return;
     socket.emit("typing", { toUserId, isTyping });
   },
+
+  // Emit romantic love effect to recipient
+  sendLoveEffect: (toUserId, { effectId, message }) => {
+    const { socket, authUser } = get();
+    if (!socket || !authUser || !toUserId) return;
+    socket.emit("sendLoveEffect", { toUserId, effectId, message });
+  },
+
+  clearLoveEffect: () => set({ activeLoveEffect: null }),
 
   disconnectSocket: () => {
     try {
