@@ -32,6 +32,34 @@ export const handleTelegramWebhook = async (req, res) => {
       }
 
       const data = callbackQuery.data || "";
+      if (data === "show_contacts") {
+        const contacts = await User.find({ _id: { $ne: adminUserId } })
+          .select("fullName")
+          .sort({ fullName: 1 })
+          .limit(30);
+
+        await answerTelegramCallback(callbackQuery.id, "Showing all contacts");
+
+        if (contacts.length === 0) {
+          await sendTelegramReplyNotice("No contacts found.");
+          return res.sendStatus(200);
+        }
+
+        const inline_keyboard = contacts.map((c) => [
+          {
+            text: `👤 ${c.fullName}`,
+            callback_data: `select_user:${c._id}`,
+          },
+        ]);
+
+        await sendTelegramReplyNotice(
+          "Select a contact to message:",
+          null,
+          { inline_keyboard }
+        );
+        return res.sendStatus(200);
+      }
+
       if (data.startsWith("select_user:")) {
         const targetUserId = data.replace("select_user:", "");
         const targetUser = await User.findById(targetUserId).select("fullName");
@@ -67,7 +95,34 @@ export const handleTelegramWebhook = async (req, res) => {
       return res.sendStatus(200);
     }
 
-    // 2. Handle /chats command to pick who to reply to
+    // 2a. Handle /contacts (or /users) command to message ANY user even without prior messages
+    if (text === "/contacts" || text === "/users") {
+      const contacts = await User.find({ _id: { $ne: adminUserId } })
+        .select("fullName")
+        .sort({ fullName: 1 })
+        .limit(30);
+
+      if (contacts.length === 0) {
+        await sendTelegramReplyNotice("No contacts found.", msg.message_id);
+        return res.sendStatus(200);
+      }
+
+      const inline_keyboard = contacts.map((c) => [
+        {
+          text: `👤 ${c.fullName}`,
+          callback_data: `select_user:${c._id}`,
+        },
+      ]);
+
+      await sendTelegramReplyNotice(
+        "Select any contact to message:",
+        msg.message_id,
+        { inline_keyboard }
+      );
+      return res.sendStatus(200);
+    }
+
+    // 2b. Handle /chats or /start command to pick from recent chats (plus Browse All Contacts button)
     if (text === "/chats" || text === "/start") {
       const recentMessages = await Message.find({
         $or: [{ senderId: adminUserId }, { receiverId: adminUserId }],
@@ -90,11 +145,6 @@ export const handleTelegramWebhook = async (req, res) => {
         "fullName"
       );
 
-      if (partners.length === 0) {
-        await sendTelegramReplyNotice("No recent conversations found.", msg.message_id);
-        return res.sendStatus(200);
-      }
-
       const inline_keyboard = partners.map((p) => [
         {
           text: `💬 ${p.fullName}`,
@@ -102,8 +152,17 @@ export const handleTelegramWebhook = async (req, res) => {
         },
       ]);
 
+      inline_keyboard.push([
+        {
+          text: "👥 Browse All Contacts",
+          callback_data: "show_contacts",
+        },
+      ]);
+
       await sendTelegramReplyNotice(
-        "Choose who you want to reply to:",
+        partners.length > 0
+          ? "Choose who you want to message:"
+          : "No recent chats yet. Tap below to pick a contact:",
         msg.message_id,
         { inline_keyboard }
       );
